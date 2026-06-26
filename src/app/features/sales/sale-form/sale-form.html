@@ -1,0 +1,76 @@
+<div class="page">
+  <header>
+    <h1>{{ saleId() ? 'Editar venda' : 'Nova venda' }}</h1>
+    <a routerLink="/sales" class="btn">Voltar</a>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <fieldset>
+      <legend>Cliente e filial</legend>
+
+      <label for="customerId">Cliente</label>
+      <select
+        id="customerId"
+        formControlName="customerId"
+        (change)="onCustomerSelected($any($event.target).value)"
+      >
+        <option value="" disabled>Selecione um cliente</option>
+        @for (customer of customers(); track customer.id) {
+          <option [value]="customer.id">{{ customer.name }}</option>
+        }
+      </select>
+
+      <label for="branchId">ID da filial</label>
+      <input id="branchId" formControlName="branchId" />
+
+      <label for="branchName">Nome da filial</label>
+      <input id="branchName" formControlName="branchName" />
+    </fieldset>
+
+    <fieldset formArrayName="items">
+      <legend>Itens</legend>
+
+      @for (item of items.controls; track item; let i = $index) {
+        <div class="item-row" [formGroupName]="i">
+          <div class="item-field">
+            <label [for]="'productId-' + i">Produto</label>
+            <select
+              [id]="'productId-' + i"
+              formControlName="productId"
+              (change)="onProductSelected(i, $any($event.target).value)"
+            >
+              <option value="" disabled>Selecione um produto</option>
+              @for (product of products(); track product.id) {
+                <option [value]="product.id">{{ product.name }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="item-field">
+            <label [for]="'quantity-' + i">Quantidade</label>
+            <input [id]="'quantity-' + i" type="number" placeholder="Quantidade" min="1" max="20" formControlName="quantity" />
+          </div>
+
+          <div class="item-field">
+            <label [for]="'unitPrice-' + i">Preço</label>
+            <input [id]="'unitPrice-' + i" type="number" placeholder="Preço unitário" min="0.01" step="0.01" formControlName="unitPrice" />
+          </div>
+
+          <button type="button" class="link-btn danger" (click)="removeItem(i)">Remover</button>
+        </div>
+      }
+
+      <button type="button" class="btn" (click)="addItem()">+ Adicionar item</button>
+    </fieldset>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">
+        {{ loading() ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </div>
+  </form>
+</div>
